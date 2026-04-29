@@ -1,0 +1,58 @@
+services:
+  jmx-agent-init:
+    image: alpine
+    container_name: jmx-agent-init
+    command: ["sh", "-c", "if [ ! -f /jmx-agent/jmx_prometheus_javaagent.jar ]; then wget -q -O /jmx-agent/jmx_prometheus_javaagent.jar https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/1.0.1/jmx_prometheus_javaagent-1.0.1.jar; fi"]
+    volumes:
+      - jmx-agent:/jmx-agent
+
+  cassandra:
+    environment:
+      JVM_EXTRA_OPTS: >-
+        -javaagent:/jmx-agent/jmx_prometheus_javaagent.jar=9404:/jmx-config/cassandra.yml
+    ports:
+      - "9404:9404"
+    volumes:
+      - jmx-agent:/jmx-agent:ro
+      - ./monitoring/cassandra-jmx.yml:/jmx-config/cassandra.yml:ro
+    depends_on:
+      jmx-agent-init:
+        condition: service_completed_successfully
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus-demo
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - bench
+    depends_on:
+      - scylla
+      - cassandra
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana-demo
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - bench
+    depends_on:
+      - prometheus
+
+volumes:
+  jmx-agent:
+
+networks:
+  bench:
+    driver: bridge

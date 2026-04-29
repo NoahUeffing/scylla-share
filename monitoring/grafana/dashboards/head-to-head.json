@@ -1,0 +1,224 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {
+      "title": "Write Throughput (ops/sec)",
+      "description": "Total write operations per second",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Scylla" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Cassandra" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#F2495C", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(scylla_storage_proxy_coordinator_write_latency_count[1m]))",
+          "legendFormat": "Scylla",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(cassandra_clientrequest_latency_count{scope=\"Write\"}[1m])",
+          "legendFormat": "Cassandra",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "Read Throughput (ops/sec)",
+      "description": "Total read operations per second",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Scylla" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Cassandra" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#F2495C", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(scylla_storage_proxy_coordinator_read_latency_count[1m]))",
+          "legendFormat": "Scylla",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(cassandra_clientrequest_latency_count{scope=\"Read\"}[1m])",
+          "legendFormat": "Cassandra",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "Write Latency P99 (µs)",
+      "description": "99th percentile write latency — lower is better",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 9 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "fieldConfig": {
+        "defaults": { "unit": "µs" },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Scylla" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Cassandra" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#F2495C", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(scylla_storage_proxy_coordinator_write_latency_bucket[1m])) by (le))",
+          "legendFormat": "Scylla",
+          "refId": "A"
+        },
+        {
+          "expr": "cassandra_clientrequest_latency_99thpercentile{scope=\"Write\"}",
+          "legendFormat": "Cassandra",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "Read Latency P99 (µs)",
+      "description": "99th percentile read latency — lower is better",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 9 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "fieldConfig": {
+        "defaults": { "unit": "µs" },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Scylla" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Cassandra" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#F2495C", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(scylla_storage_proxy_coordinator_read_latency_bucket[1m])) by (le))",
+          "legendFormat": "Scylla",
+          "refId": "A"
+        },
+        {
+          "expr": "cassandra_clientrequest_latency_99thpercentile{scope=\"Read\"}",
+          "legendFormat": "Cassandra",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "Scylla: Reactor Utilization (per shard)",
+      "description": "How busy each Scylla CPU shard is — no GC pauses, just pure work",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 18 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "fieldConfig": {
+        "defaults": { "unit": "percentunit", "min": 0, "max": 1 },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "rate(scylla_reactor_utilization[1m])",
+          "legendFormat": "shard {{shard}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Cassandra: GC Pause Time (sec/sec)",
+      "description": "JVM garbage collection time — this is what Scylla eliminates entirely",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 18 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "fieldConfig": {
+        "defaults": { "unit": "s" },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "rate(jvm_gc_collection_seconds_sum[1m])",
+          "legendFormat": "{{gc}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Scylla: Memory (per shard)",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 27 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "scylla_memory_allocated_memory",
+          "legendFormat": "allocated (shard {{shard}})",
+          "refId": "A"
+        },
+        {
+          "expr": "scylla_memory_free_memory",
+          "legendFormat": "free (shard {{shard}})",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "Cassandra: JVM Heap Memory",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 27 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "jvm_memory_used_bytes{area=\"heap\"}",
+          "legendFormat": "heap used",
+          "refId": "A"
+        },
+        {
+          "expr": "jvm_memory_max_bytes{area=\"heap\"}",
+          "legendFormat": "heap max",
+          "refId": "B"
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["scylla", "cassandra", "comparison"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Head to Head: Scylla vs Cassandra",
+  "uid": "head-to-head-demo"
+}

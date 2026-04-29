@@ -1,0 +1,42 @@
+services:
+  scylla:
+    image: scylladb/scylla
+    container_name: scylla-demo
+    command: --smp 4 --memory 2G --overprovisioned 1 --developer-mode 1 --reactor-backend=epoll --api-address 0.0.0.0
+    ports:
+      - "9042:9042"
+      - "9180:9180"
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 4g
+    networks:
+      - bench
+
+  cassandra:
+    image: cassandra:4.1
+    container_name: cassandra-demo
+    environment:
+      MAX_HEAP_SIZE: 2G
+      HEAP_NEWSIZE: 512M
+    ports:
+      - "9043:9042"
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 4g
+    networks:
+      - bench
+
+  stress:
+    image: cassandra:4.1
+    container_name: stress-runner
+    entrypoint: ["tail", "-f", "/dev/null"]
+    networks:
+      - bench
+
+networks:
+  bench:
+    driver: bridge

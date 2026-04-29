@@ -1,0 +1,11 @@
+lowercaseOutputLabelNames: true
+lowercaseOutputName: true
+whitelistObjectNames:
+  - "org.apache.cassandra.metrics:type=ClientRequest,*"
+  - "java.lang:type=Memory,*"
+  - "java.lang:type=GarbageCollector,*"
+rules:
+  - pattern: 'org.apache.cassandra.metrics<type=ClientRequest, scope=(\w+), name=(\w+)><>(\w+)'
+    name: cassandra_clientrequest_$2_$3
+    labels:
+      scope: "$1"
